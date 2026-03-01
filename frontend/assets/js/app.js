@@ -1,6 +1,6 @@
 const CONFIG = {
     api: {
-        baseUrl: '/api'
+        baseUrl: 'http://localhost:3000/api'
     },
     mqtt: {
         url: 'wss://hackerlo.online/mqtt',
