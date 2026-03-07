@@ -356,7 +356,10 @@ const MQTT = {
             const message = payload.toString();
             const topicName = topic.split('/').pop();
 
-            if (['log', 'ack', 'status'].includes(topicName)) {
+            // Chỉ mark online khi nhận message từ log/ack (thiết bị thực sự gửi dữ liệu)
+            // Với status topic: phải kiểm tra nội dung message trước khi mark online
+            // để tránh retained message cũ khiến hiển thị sai trạng thái
+            if (['log', 'ack'].includes(topicName)) {
                 console.log('[DEBUG] Auto-detecting device online from topic:', topicName);
                 DeviceMonitor.markOnline();
             }
@@ -373,6 +376,11 @@ const MQTT = {
 
                 if (data.status) {
                     this.updateDeviceStatus(data.status);
+                    // Chỉ mark online nếu status thực sự là ONLINE
+                    if (topicName === 'status' && data.status !== 'OFFLINE') {
+                        console.log('[DEBUG] Device status is:', data.status, '- marking online');
+                        DeviceMonitor.markOnline();
+                    }
                 }
 
                 if (data.type === 'RFID_SCAN' || data.uid) {
